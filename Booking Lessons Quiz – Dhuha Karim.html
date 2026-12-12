@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Booking Lessons Quiz</title>
+<meta name="claude:search" content="An interactive English multiple-choice quiz for students about do, go and play with sports. Correct answers trigger roses and balloons, wrong answers trigger an alarm. Shows Arabic translation, reason and pronunciation, then a final rating. Light green design.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(#e6f7d4,#f6fbd8);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:#1d3b1a;display:flex;flex-direction:column;align-items:center}
+header{width:100%;text-align:center;padding:16px 12px 6px}
+h1{margin:0;font-size:22px;color:#2e6b1f}
+h1 small{display:block;font-size:15px;color:#4b7f3a;margin-top:2px}
+.bar{width:min(92%,560px);height:10px;background:#cfe8b8;border-radius:9px;margin:8px 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#4caf50;transition:width .4s}
+main{width:min(94%,560px);flex:1;padding-bottom:12px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 14px #2e6b1f22;margin-top:8px}
+.sent{font-size:21px;line-height:1.7;font-weight:600;direction:ltr;text-align:left}
+.blank{display:inline-block;min-width:80px;border-bottom:3px dashed #888;text-align:center;padding:0 6px}
+.verbs{text-align:center;margin:6px 0;font-weight:700;color:#2e6b1f}
+.opt{display:block;width:100%;margin:9px 0;padding:14px;font-size:20px;border:2px solid #b7d99b;border-radius:14px;background:#f4fbea;cursor:pointer;font-weight:600}
+.opt:disabled{cursor:default}
+.opt.ok{background:#4caf50;border-color:#2e7d32;color:#fff}
+.opt.bad{background:#e53935;border-color:#b71c1c;color:#fff}
+.fb{direction:rtl;text-align:right;line-height:1.9;font-size:17px;display:none}
+.fb b{color:#2e6b1f}
+.fb .en{direction:ltr;text-align:left;font-weight:700;font-size:18px}
+.btn{border:0;border-radius:12px;padding:12px 20px;font-size:17px;font-weight:700;background:#2e7d32;color:#fff;cursor:pointer;margin-top:8px}
+.spk{background:#fff;border:2px solid #4caf50;color:#2e7d32;font-size:20px;border-radius:50%;width:44px;height:44px;cursor:pointer;vertical-align:middle}
+footer{padding:10px;font-weight:700;color:#2e6b1f;text-align:center}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:9}
+#msg{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;z-index:10;text-align:center}
+#msg .big{font-size:110px;animation:pop .5s}
+#msg .t{font-size:34px;font-weight:800;background:#ffffffd9;padding:6px 20px;border-radius:16px;margin-top:6px}
+.shake{animation:sh .25s infinite}
+@keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
+@keyframes sh{50%{transform:translateX(12px)}}
+.end{text-align:center}.stars{font-size:40px}
+</style>
+</head>
+<body>
+<header>
+<h1>Booking Lessons – Lesson 3 <small>AB/3 – Page 45 · حجز الدروس · do / go / play</small></h1>
+<div class="bar" style="margin:8px auto"><i id="pb"></i></div>
+</header>
+<main id="m"></main>
+<footer>Dhuha Karim · الأستاذة</footer>
+<canvas id="fx"></canvas>
+<div id="msg"><div class="big" id="mb"></div><div class="t" id="mt"></div></div>
+<script>
+const Q=[
+{a:"I have never ",b:" volleyball before. I don't know what to do.",o:["played","went","did"],c:0,
+ ar:"لم ألعب الكرة الطائرة من قبل. لا أعرف ماذا أفعل.",
+ why:"الكرة الطائرة لعبة بالكرة وفيها فرق ومنافسة، لذلك نستخدم <b>PLAY</b>. وبعد (have never) نستخدم التصريف الثالث: <b>played</b>."},
+{a:"I ",b:" judo for three hours yesterday and now my back hurts.",o:["went","did","played"],c:1,
+ ar:"مارست الجودو لمدة ثلاث ساعات أمس والآن ظهري يؤلمني.",
+ why:"الجودو لعبة قتالية بلا كرة، لذلك نستخدم <b>DO</b>. وكلمة (yesterday) تدل على الماضي: <b>did</b>."},
+{a:"I can't come out this evening. I am ",b:" gymnastics at seven o'clock.",o:["going","doing","playing"],c:1,
+ ar:"لا أستطيع الخروج هذا المساء. أنا أمارس الجمباز عند الساعة السابعة.",
+ why:"الجمباز تمرين رياضي بلا كرة ولا منافسة فريق، لذلك نستخدم <b>DO</b>. وهو موعد مخطط في المستقبل: <b>am doing</b>."},
+{a:"I am ",b:" swimming this afternoon. Do you want to come?",o:["doing","playing","going"],c:2,
+ ar:"سأذهب للسباحة هذا بعد الظهر. هل تريد أن تأتي؟",
+ why:"الأنشطة التي تنتهي بـ <b>ing</b> مثل swimming نستخدم معها <b>GO</b>. وهو مخطط للمستقبل: <b>am going</b>."},
+{a:"The boys were ",b:" football on the beach when it started to rain.",o:["playing","doing","going"],c:0,
+ ar:"كان الأولاد يلعبون كرة القدم على الشاطئ عندما بدأ المطر.",
+ why:"كرة القدم لعبة بالكرة وفيها فرق، لذلك نستخدم <b>PLAY</b>. والجملة ماضٍ مستمر: <b>were playing</b>."}
+];
+let i=0,score=0,ac,fxRun=false;
+const $=id=>document.getElementById(id), m=$("m");
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function alarm(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";g.gain.value=.15;o.connect(g);g.connect(ac.destination);const t=ac.currentTime;for(let k=0;k<12;k++)o.frequency.setValueAtTime(k%2?500:900,t+k*.25);o.start();o.stop(t+3)}catch(e){}}
+function show(){
+ const q=Q[i];$("pb").style.width=(i/Q.length*100)+"%";
+ m.innerHTML=`<div class="verbs">do / go / play</div><div class="card"><div style="color:#6a8f58;font-size:14px">Question ${i+1} / ${Q.length}</div>
+ <div class="sent">${q.a}<span class="blank" id="bl">&nbsp;</span>${q.b}</div></div>
+ <div id="os">${q.o.map((w,k)=>`<button class="opt" data-k="${k}">${w}</button>`).join("")}</div>
+ <div class="card fb" id="fb"></div>`;
+ m.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+}
+function pick(k){
+ const q=Q[i],ok=k===q.c,bs=m.querySelectorAll(".opt");
+ bs.forEach(b=>b.disabled=true);
+ bs[k].classList.add(ok?"ok":"bad");
+ const full=q.a+q.o[q.c]+q.b;
+ if(ok){score++;$("bl").textContent=q.o[k];celebrate()}
+ else{bs[q.c].classList.add("ok");$("bl").textContent=q.o[q.c];angry()}
+ const fb=$("fb");
+ setTimeout(()=>{fb.style.display="block";fb.innerHTML=`<div class="en">${full} <button class="spk" id="sp">🔊</button></div>
+ <div><b>الترجمة:</b> ${q.ar}</div><div><b>سبب الحل:</b> ${q.why}</div>
+ <div style="text-align:center"><button class="btn" id="nx">${i<Q.length-1?"التالي ◀ Next":"النتيجة ◀ Result"}</button></div>`;
+ $("sp").onclick=()=>speak(full);$("nx").onclick=()=>{i++;i<Q.length?show():finish()};
+ fb.scrollIntoView({behavior:"smooth",block:"center"});
+ speak(full)},ok?1200:3000);
+}
+function banner(e,t,ms,cls){const b=$("mb");b.textContent=e;b.className="big "+(cls||"");$("mt").innerHTML=t;$("msg").style.display="flex";setTimeout(()=>$("msg").style.display="none",ms)}
+function angry(){banner("😡","انتبه! Wrong!",3000,"shake");alarm()}
+function celebrate(){banner("👧","أحسنت! Well done!",2800);burst()}
+function burst(){
+ const c=$("fx"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+ const P=[];for(let n=0;n<110;n++)P.push({e:n%3?"🌹":"🎈",x:c.width/2,y:c.height-20,vx:(Math.random()-.5)*14,vy:-(8+Math.random()*14),s:20,g:.25+Math.random()*.1,d:n*.012});
+ let f=0;fxRun=true;
+ (function loop(){x.clearRect(0,0,c.width,c.height);f++;
+  P.forEach(p=>{if(f/60<p.d)return;p.x+=p.vx;p.y+=p.vy;p.vy+=p.g*(p.e=="🎈"?.4:1);p.s+=1.1;x.font=p.s+"px serif";x.fillText(p.e,p.x,p.y)});
+  if(f<200)requestAnimationFrame(loop);else x.clearRect(0,0,c.width,c.height)})();
+}
+function finish(){
+ $("pb").style.width="100%";
+ const r=score===5?["⭐⭐⭐⭐⭐","ممتاز! Excellent!"]:score===4?["⭐⭐⭐⭐","جيد جدًا Very good"]:score===3?["⭐⭐⭐","جيد Good"]:score>=2?["⭐⭐","مقبول Fair"]:["⭐","حاول مرة أخرى Try again"];
+ m.innerHTML=`<div class="card end"><h2>انتهى الاختبار 🎉 Quiz finished</h2><div class="stars">${r[0]}</div>
+ <h2>${score} / ${Q.length}</h2><h3>${r[1]}</h3><button class="btn" onclick="i=0;score=0;show()">إعادة الاختبار ↻ Restart</button></div>`;
+ if(score>=3)burst();
+}
+show();
+</script>
+</body>
+</html>
