@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grammar Test – Present Perfect Simple</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Trebuchet MS',Tahoma,sans-serif;background:radial-gradient(circle at top,#fff59d,#ffd600) fixed;color:#000;min-height:100vh;display:flex;flex-direction:column}
+header{background:#000;color:#ffd600;text-align:center;padding:16px 10px;font-size:clamp(18px,4.5vw,30px);font-weight:bold}
+main{flex:1;width:100%;max-width:680px;margin:auto;padding:18px}
+.card{background:#fffde7;border:4px solid #000;border-radius:24px;box-shadow:8px 8px 0 #000;padding:22px;text-align:center}
+.bar{height:14px;border:3px solid #000;border-radius:9px;background:#fff;margin-bottom:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:#000;transition:width .5s}
+h2{font-size:clamp(21px,5.5vw,30px);margin:18px 0;line-height:1.5}
+button{font:inherit;font-weight:bold;font-size:19px;color:#000;background:#ffd600;border:3px solid #000;border-radius:14px;padding:12px 18px;margin:6px;cursor:pointer;transition:transform .15s}
+button:hover:not(:disabled){transform:translateY(-4px)}
+.opts button{background:#fff;min-width:120px}
+.opts button:disabled{cursor:default}
+.opts .ok{background:#2ecc40}
+.opts .no{background:#ff3b30;animation:sh .4s 3}
+.fb{margin-top:14px;border:3px solid #000;border-radius:16px;padding:14px;line-height:1.8}
+.fb.g{background:#c8f7c5}.fb.r{background:#ffd0cd}
+.big{font-size:28px;font-weight:bold}
+.face{font-size:90px;animation:sh .4s 5}
+footer{background:#000;color:#ffd600;text-align:center;padding:14px;font-size:19px;font-weight:bold}
+.fx{position:fixed;pointer-events:none;z-index:9;left:50%;bottom:8%;font-size:44px;animation:fly 2.4s ease-out forwards}
+.kid{position:fixed;pointer-events:none;z-index:10;left:50%;bottom:4%;font-size:110px;animation:kid 2.6s forwards}
+@keyframes fly{from{transform:translate(-50%,0) scale(.3)}70%{opacity:1}to{transform:translate(calc(-50% + var(--x)),var(--y)) scale(var(--s)) rotate(var(--r));opacity:0}}
+@keyframes kid{0%{transform:translate(-50%,150%)}15%,80%{transform:translate(-50%,0)}30%,50%,70%{transform:translate(-50%,-30px)}100%{transform:translate(-50%,180%)}}
+@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+table{width:100%;border-collapse:collapse;margin:14px 0;text-align:left}td{border-bottom:2px solid #000;padding:8px;font-size:15px}
+</style>
+</head>
+<body>
+<header>📘 Grammar Test – Present Perfect Simple</header>
+<main><div class="card" id="app"></div></main>
+<footer>Teacher: Dhuha Karim Ali</footer>
+<script>
+// sentence, options, answer, Arabic reason, English reason
+const Q=[
+["She ___ finished her homework.",["have","has","having"],"has","مع He / She / It نستخدم has.","With she, we use has."],
+["They ___ visited Baghdad.",["has","have","had"],"have","مع They / I / We / You نستخدم have.","With they, we use have."],
+["Ali has ___ to school.",["go","went","gone"],"gone","بعد has نستخدم التصريف الثالث: go → went → gone.","After has, we use the past participle, gone."],
+["We have ___ lunch.",["eat","ate","eaten"],"eaten","بعد have نستخدم التصريف الثالث: eat → ate → eaten.","After have, we use the past participle, eaten."],
+["I have lived here ___ 2020.",["since","for"],"since","since تأتي مع نقطة بداية الزمن مثل 2020.","We use since with a starting point, such as 2020."],
+["He has worked here ___ five years.",["since","for"],"for","for تأتي مع مدة زمنية مثل five years.","We use for with a period of time, such as five years."],
+["Have you ___ travelled by plane?",["ever","never","already"],"ever","ever تستخدم في السؤال عن تجربة في أي وقت.","We use ever in questions about experiences."],
+["She has ___ arrived.",["just","yet","ever"],"just","just تعني منذ لحظات، وتأتي بين has والتصريف الثالث.","Just means a very short time ago."],
+["I haven't finished my homework ___.",["already","yet","just"],"yet","yet تأتي في نهاية الجملة المنفية.","We use yet at the end of a negative sentence."],
+["He has ___ visited London.",["never","ever","yet"],"never","never تعني لم يسبق أبداً، وتأتي في جملة مثبتة الشكل منفية المعنى.","Never means not at any time."]];
+const app=document.getElementById('app');
+let i=0,score=0,log=[],ac,timer;
+const full=q=>q[0].replace('___',q[2]);
+function say(t){
+ if(!('speechSynthesis' in window)){alert('النطق غير مدعوم في هذا المتصفح');return}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.75;
+ const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')==='en-GB');if(v)u.voice=v;
+ speechSynthesis.speak(u)
+}
+function tone(f,start,len,type){
+ if(!ac)return;
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+start;
+ o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.01,t+len);
+ o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len)
+}
+function siren(){
+ if(!ac)return;
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+ o.type='square';o.frequency.value=950;g.gain.setValueAtTime(0,t);
+ for(let k=0;k<5;k++){g.gain.setValueAtTime(.4,t+k*.4);g.gain.setValueAtTime(0,t+k*.4+.25)}
+ o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+2)
+}
+function start(){i=0;score=0;log=[];show()}
+function clean(){clearTimeout(timer);if('speechSynthesis' in window)speechSynthesis.cancel();document.querySelectorAll('.fx,.kid').forEach(e=>e.remove())}
+function add(cls,txt){const e=document.createElement('div');e.className=cls;e.textContent=txt;document.body.appendChild(e);setTimeout(()=>e.remove(),3500);return e}
+function party(){
+ add('kid','🧒🙌');
+ const icons=['🎈','🌹','❤️','💛','🌹','🎈','💖'];
+ for(let n=0;n<45;n++){
+  const e=add('fx',icons[n%icons.length]),s=e.style;
+  s.setProperty('--x',(Math.random()-.5)*innerWidth+'px');
+  s.setProperty('--y',-Math.random()*innerHeight*.85+'px');
+  s.setProperty('--s',1+Math.random()*2);
+  s.setProperty('--r',(Math.random()-.5)*90+'deg');
+  s.animationDelay=Math.random()*.8+'s';s.opacity=1
+ }
+ [523,659,784,1047].forEach((f,k)=>tone(f,k*.13,.3,'triangle'))
+}
+function show(){
+ clean();const q=Q[i];
+ app.innerHTML=`<div class="bar"><i style="width:${i*10}%"></i></div><b>Question ${i+1} / ${Q.length} ⭐ ${score}</b>
+ <h2>${q[0].replace('___','______')}</h2><div class="opts">${q[1].map(o=>`<button onclick="pick(this)">${o}</button>`).join('')}</div><div id="fb"></div>`
+}
+function pick(b){
+ const q=Q[i],a=b.textContent,ok=a===q[2];
+ try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+ if('speechSynthesis' in window)speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+ document.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.textContent===q[2])x.className='ok'});
+ log.push({q,a,ok});
+ if(ok){score++;party()}else{b.className='no';siren()}
+ document.querySelector('h2').textContent=full(q);
+ document.getElementById('fb').innerHTML=`<div class="fb ${ok?'g':'r'}">
+ ${ok?'<div class="big">🎉 Well done! أحسنت</div>':'<div class="face">😡</div><div class="big">Wrong answer! إجابة خاطئة</div>'}
+ <p dir="rtl">💡 <b>السبب:</b> <bdi>${q[3]}</bdi></p><p>${q[4]}</p>
+ <button onclick="say(full(Q[i]))">🔊 Sentence</button></div>
+ <button onclick="next()">${i<Q.length-1?'Next ➡️':'My result 🏆'}</button>`;
+ timer=setTimeout(()=>say(full(q)),ok?700:2100)
+}
+function next(){i++;i<Q.length?show():result()}
+function result(){
+ clean();const p=score*10;
+ const g=p>=90?['🏆','Excellent! ممتاز']:p>=70?['🌟','Very good! جيد جداً']:p>=50?['👍','Good! جيد، تحتاج إلى مراجعة']:['📚','Try again! حاول مرة أخرى'];
+ app.innerHTML=`<div style="font-size:80px">${g[0]}</div><div class="big">${score} / 10 (${p}%)</div><h2>${g[1]}</h2>
+ <table>${log.map((l,n)=>`<tr><td>${l.ok?'✅':'❌'}</td><td>${n+1}. ${full(l.q)}${l.ok?'':`<br>Your answer: <b>${l.a}</b>`}</td></tr>`).join('')}</table>
+ <button onclick="start()">🔁 Play again</button>`;
+ if(p>=70)party()
+}
+start();
+</script>
+</body>
+</html>
